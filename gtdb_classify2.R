@@ -70,9 +70,10 @@ p2 <- p %<+% dd +
   #xlim(NA, 0.17)
 
 
+
 gpa <- read_tsv("gene_clusters_long.txt")
 result_annotated <- read_tsv("result_annotated.tsv")
-interest <- result_annotated %>% filter(`fq*ep` < 0.0005) %>% pull(Gene)
+interest <- result_annotated %>% filter(`fq*ep` < 0.01 & sensitivity > 75 & specificity > 75) %>% pull(Gene)
 
 
 gpa_interest <- gpa %>% filter(Gene %in% interest) %>% tibble::column_to_rownames("Gene")
@@ -114,7 +115,7 @@ colnames(gene_df)[colnames(gene_df) == "Type IVB secretion/DNA transfer system p
 
 
 
-png("tree_and_heatmap_anvio.png", width=3700, height=2600)
+png("tree_and_heatmap_anvio.png", width=3700, height=2000)
 testing <- gheatmap(p2, gene_df,
          offset = 0.5,         # distance from the tips; must be beyond the tip labels
          width = 3.5, # width of the heatmap relative to the tree
@@ -123,15 +124,15 @@ testing <- gheatmap(p2, gene_df,
          colnames_position = "top",
          colnames_offset_y = 0.5,
          hjust = 0,
-         font.size = 15) +
+         font.size = 18) +
   scale_fill_manual(values = c("#FBEFB8", "#A63D2F"),
                     labels = c("Absent", "Present")) +
   #scale_x_continuous(expand = expansion(add = c(0, 5))) +  # extra room above the heatmap
   coord_cartesian(clip = "off") +                           # don't clip labels at the panel edge
   scale_y_continuous(expand = expansion(add = c(0, 57))) +   # more room at the top
   theme(plot.margin = margin(t = 2, r = 2, b = 1, l = 1, unit = "cm"),
-        legend.text = element_text(size=50),
-        legend.position = c(0.69, 0.9))
+        legend.text = element_text(size=70),
+        legend.position = c(0.6, 0.88))
 
 testing +
   coord_flip() +
