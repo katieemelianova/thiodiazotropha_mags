@@ -16,11 +16,20 @@ library(ComplexHeatmap)
 
 anvio_metadata <- read_tsv("anvio_metadata.txt")
 
+anvio_metadata <- rbind(anvio_metadata, data.frame(genome=c("bin_008_sub", "SemiBin_4", "bin_009_sub", "bins_18", "SemiBin_13", "bins_3_sub"),
+           host=c("Sporobolus"),
+           host_species=c("Sporobolus"),
+           genome_name=c("Spartina Emelianova")))
+
+
 #################################################
 #     read in tree and get smaller subtree      #
 #################################################
 
-gtdb_tree<-ape::read.tree("core-sequences.aln.fasta.treefile")
+#gtdb_tree<-ape::read.tree("core-sequences.aln.fasta.treefile")
+gtdb_tree<-ape::read.tree("/Users/katieemelianova/Desktop/Spartina2/gtdbtk.bac120.user_msa.fasta.treefile")
+gtdb_tree$tip.label %<>% str_replace_all("\\.", "_")
+gtdb_tree$tip.label %<>% str_replace_all("__", "_")
 
 #################################################
 #         annotate taxonomy for tree            #
@@ -37,6 +46,7 @@ gtdb_tree$tip.label.view <- ifelse(startsWith(gtdb_tree$tip.label, "GCA"), paste
 ####################################################
 #       root tree by most basal sedimenticola      #
 ####################################################
+
 
 gtdb_tree <- root(gtdb_tree, "GCA_027068675_1_ASM2706867v1_genomic")
 
@@ -65,11 +75,27 @@ p %<+% dd +
 
 
 
-colours_plot_accession <- c("darkblue", "#4B3FD1", "#1F4FD8", "#4682B4", "#0091FF", "deepskyblue1", "lightblue2", "grey75",  "palegreen", "#00C853", "#6B8E23", "forestgreen")
+colours_plot_accession <- c("darkblue", "#4B3FD1", "#1F4FD8", "#4682B4", "#0091FF", "pink", "grey75", "forestgreen",  "red", "#00C853", "#6B8E23", "chartreuse1")
 colours_plot_host<- c("cornflowerblue", "grey", "palegreen", "olivedrab")
 
+dd$genome %>% unique()
+values = c("Clam Petersen" = "cornflowerblue",
+           "Clam Osvatic" = "#0091FF", 
+           "Clam Sanger" = "darkblue", 
+           "Clam Giani" = "purple", 
+           "Clam Sudo" = "deepskyblue1", 
+           "Clam Morel" = "steelblue4", 
+           "Seagrass Carlotta" = "aquamarine3", 
+           "Spartina Emelianova" = "red", 
+           "Spartina Rolando" = "palegreen", 
+           "Spartina Huang" = "olivedrab", 
+           "Spartina Ficus" = "chartreuse1")
 
-png("clam_spartina_tree_iqtree_accession.png", height=3000, width=2800)
+
+
+xmax <- max(p$data$x)
+
+png("/Users/katieemelianova/Desktop/Spartina2/clam_spartina_tree_iqtree_accession.png", height=3000, width=3500)
 p %<+% dd + 
   geom_tippoint(aes(color=genome), size=10, stroke=4) + 
   geom_tiplab(size=15, offset = 0.003, aes(label = tip.view)) +
@@ -79,7 +105,7 @@ p %<+% dd +
         plot.margin = margin(1,5,1,5, "cm")) +
   scale_colour_manual(values=colours_plot_accession) + 
   guides(size = guide_legend(override.aes = list(size = 7))) + 
-  xlim(NA, 1.1)
+  xlim(NA, xmax * 1.6)
 dev.off()
 
 
